@@ -120,10 +120,11 @@ router.post('/', (req: Request<Record<string, unknown>, Record<string, unknown>,
           next(new Error('File access not allowed'))
         }
       } else {
-        res.render('dataErasureResult', {
-          ...req.body,
-          ...themeVars
-        })
+              res.render('dataErasureResult', {
+        email: typeof req.body.email === 'string' ? req.body.email : '',
+        securityAnswer: typeof req.body.securityAnswer === 'string' ? req.body.securityAnswer : '',
+        ...themeVars
+      })
       }
     } catch (error) {
       next(error)
