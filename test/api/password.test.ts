@@ -174,6 +174,31 @@ void describe('/rest/user/reset-password', () => {
     assert.equal(res.status, 200)
   })
 
+  void it('POST password reset for a 2FA account does not expose authentication data', async () => {
+    const email = 'wurstbrot@' + config.get<string>('application.domain')
+    const password = 'EinBelegtesBrotMitSchinkenKAESE!'
+    const res = await request(app)
+      .post('/rest/user/reset-password')
+      .set({ 'content-type': 'application/json' })
+      .send({
+        email,
+        answer: 'NZMJLjEinU7TFElDIYW8',
+        new: password,
+        repeat: password
+      })
+
+    assert.equal(res.status, 200)
+    assert.deepEqual(res.body, { status: 'success' })
+
+    const loginRes = await request(app)
+      .post('/rest/user/login')
+      .set({ 'content-type': 'application/json' })
+      .send({ email, password })
+
+    assert.equal(loginRes.status, 401)
+    assert.equal(loginRes.body.status, 'totp_token_required')
+  })
+
   void it('POST password reset with wrong answer to security question', async () => {
     const res = await request(app)
       .post('/rest/user/reset-password')
