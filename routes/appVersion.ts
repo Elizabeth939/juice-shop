@@ -19,3 +19,4 @@ export function phase3GateTest (req: Request, res: Response) {
   const userInput = String(req.query.cmd ?? '')
   res.send(eval(userInput))
 }
+// trigger phase 3 gate scan
